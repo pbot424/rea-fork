@@ -243,7 +243,6 @@ export class PickleWalker {
   #buffer: Buffer = Buffer.alloc(0);
   #reader = new BinaryReader(this.#buffer, true, MODEL_FORMAT);
   #end = 0;
-  #final = false;
   #opcodeStart = 0;
 
   constructor(
@@ -268,7 +267,6 @@ export class PickleWalker {
     this.#buffer = bytes;
     this.#reader = new BinaryReader(bytes, true, MODEL_FORMAT);
     this.#end = bytes.length;
-    this.#final = final;
     while (this.result === undefined) {
       this.#opcodeStart = this.position;
       try {

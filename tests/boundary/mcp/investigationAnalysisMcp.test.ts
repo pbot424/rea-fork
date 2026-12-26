@@ -49,7 +49,7 @@ it("aggregates comparison Evidence and records an approved runtime gap", async (
       },
     });
     expect(response.isError, JSON.stringify(response)).not.toBe(true);
-    const evidence = inlineEvidence(response.structuredContent);
+    const evidence = parseEvidence(response.structuredContent);
     expect(evidence).toMatchObject({
       provider: { id: "rea-changed-behavior" },
       normalized_result: { behavior_status: "unknown" },
@@ -66,7 +66,7 @@ it("aggregates comparison Evidence and records an approved runtime gap", async (
       },
     });
     expect(referenced.isError, JSON.stringify(referenced)).not.toBe(true);
-    expect(inlineEvidence(referenced.structuredContent)).toEqual(evidence);
+    expect(parseEvidence(referenced.structuredContent)).toEqual(evidence);
     expect(session.listUnknowns({ domain: "changed-behavior" })).toMatchObject([
       {
         question: `Did both versions behave the same under a complete controlled replay? (Evidence ${evidence.evidence_id})`,
@@ -90,7 +90,7 @@ it("builds exact-address paths with qualified callees and dossier citations", as
       },
     });
     expect(response.isError).not.toBe(true);
-    const evidence = inlineEvidence(response.structuredContent);
+    const evidence = parseEvidence(response.structuredContent);
     expect(evidence).toMatchObject({
       provider: { id: "rea-call-path" },
       normalized_result: {
@@ -109,7 +109,7 @@ it("builds exact-address paths with qualified callees and dossier citations", as
       },
     });
     expect(externalPath.isError, JSON.stringify(externalPath)).not.toBe(true);
-    expect(inlineEvidence(externalPath.structuredContent)).toMatchObject({
+    expect(parseEvidence(externalPath.structuredContent)).toMatchObject({
       normalized_result: {
         status: "found",
         shortest_hops: 1,
@@ -210,7 +210,7 @@ it("keeps call-path publication ahead of close_binary record draining", async ()
     expect(response.isError, JSON.stringify(response)).not.toBe(true);
     expect(closed.isError, JSON.stringify(closed)).not.toBe(true);
     expect(settlementOrder).toEqual(["build_call_path", "close_binary"]);
-    const evidence = inlineEvidence(response.structuredContent);
+    const evidence = parseEvidence(response.structuredContent);
     expect(evidence).toMatchObject({
       provider: { id: "rea-call-path" },
       evidence_links: input.functions.map(({ evidence_id }) => evidence_id),
@@ -382,7 +382,7 @@ it.each<{
         arguments: { procedure: "0x1000", detail: "complete" },
       });
       expect(analyzed.isError, JSON.stringify(analyzed)).not.toBe(true);
-      const dossier = inlineEvidence(analyzed.structuredContent);
+      const dossier = parseEvidence(analyzed.structuredContent);
       expect(dossier).toMatchObject({
         operation: "analyze_function",
         parameters: { procedure: "0x1000" },
@@ -411,7 +411,7 @@ it.each<{
         },
       });
       expect(response.isError, JSON.stringify(response)).not.toBe(true);
-      const evidence = inlineEvidence(response.structuredContent);
+      const evidence = parseEvidence(response.structuredContent);
       const coverage = scenario.coverage;
       const reasons =
         coverage?.status === "partial"
@@ -495,7 +495,7 @@ it("records an explicit non-causal static/runtime hypothesis", async () => {
       arguments: INVESTIGATION_EXAMPLES.correlate_static_and_runtime,
     });
     expect(response.isError).not.toBe(true);
-    const evidence = inlineEvidence(response.structuredContent);
+    const evidence = parseEvidence(response.structuredContent);
     expect(evidence).toMatchObject({
       provider: { id: "rea-static-runtime-correlation" },
       confidence: "inferred",
@@ -564,7 +564,7 @@ it("passes only the finite declared reconstruction specification", async () => {
       },
     });
     expect(response.isError).not.toBe(true);
-    const evidence = inlineEvidence(response.structuredContent);
+    const evidence = parseEvidence(response.structuredContent);
     expect(evidence).toMatchObject({
       provider: { id: "rea-reconstruction-verifier" },
       normalized_result: { status: "pass", summary: { passed: 1 } },
@@ -612,7 +612,7 @@ it("cannot omit a session-owned active unknown from reconstruction input", async
       },
     });
     expect(response.isError).not.toBe(true);
-    const evidence = inlineEvidence(response.structuredContent);
+    const evidence = parseEvidence(response.structuredContent);
     expect(evidence.normalized_result).toMatchObject({
       status: "unknown",
       summary: { unknown: 1 },
@@ -648,8 +648,6 @@ const connected = async (analysis?: AnalysisOperationPort) => {
   await client.connect(clientTransport);
   return { session, server, client };
 };
-
-const inlineEvidence = (value: unknown) => parseEvidence(value);
 
 const close = async (
   session: BinarySession,
@@ -700,7 +698,7 @@ it("keeps an aggregate function reconstruction unknown while a constituent dimen
       arguments: { left, right },
     });
     expect(compared.isError).not.toBe(true);
-    const comparison = inlineEvidence(compared.structuredContent);
+    const comparison = parseEvidence(compared.structuredContent);
     const specification = {
       name: "Function reconstruction",
       claims: ["overall", "pseudocode", "assembly"].map((dimension) => ({
@@ -716,7 +714,7 @@ it("keeps an aggregate function reconstruction unknown while a constituent dimen
       arguments: { specification },
     });
     expect(
-      inlineEvidence(baseline.structuredContent).normalized_result,
+      parseEvidence(baseline.structuredContent).normalized_result,
     ).toMatchObject({ status: "pass" });
     const recorded = await client.callTool({
       name: "record_unknown",
@@ -747,7 +745,7 @@ it("keeps an aggregate function reconstruction unknown while a constituent dimen
       name: "verify_reconstruction",
       arguments: { specification },
     });
-    const payload = inlineEvidence(result.structuredContent).normalized_result;
+    const payload = parseEvidence(result.structuredContent).normalized_result;
     expect(payload).toMatchObject({
       status: "unknown",
       claims: {
@@ -776,7 +774,7 @@ it("keeps an aggregate function reconstruction unknown while a constituent dimen
       },
     });
     expect(
-      inlineEvidence(overallOnly.structuredContent).normalized_result,
+      parseEvidence(overallOnly.structuredContent).normalized_result,
     ).toMatchObject({ status: "unknown", summary: { unknown: 1 } });
   } finally {
     await close(session, server, client);
@@ -939,8 +937,8 @@ it("preserves mixed inline and retained runtime/static comparison semantics", as
       },
     });
     expect(mixed.isError, JSON.stringify(mixed)).not.toBe(true);
-    expect(inlineEvidence(mixed.structuredContent)).toEqual(
-      inlineEvidence(complete.structuredContent),
+    expect(parseEvidence(mixed.structuredContent)).toEqual(
+      parseEvidence(complete.structuredContent),
     );
   } finally {
     await close(session, server, client);

@@ -12,7 +12,6 @@ import {
 import { passiveNetworkCapture } from "../../fixtures/passiveNetworkCapture.js";
 
 const ORIGIN = "https://example.test";
-const CAPTURE_TIME = "2026-01-01T00:00:00.000Z";
 type BodySource = "request" | "response" | "base64 response";
 
 it("captures all repeated array rows and empty arrays without retaining payload values", () => {

@@ -1,7 +1,6 @@
 import type { ManagedMemberInspection } from "./managedArtifact.js";
 
 type Method = ManagedMemberInspection["methods"][number];
-type Field = ManagedMemberInspection["fields"][number];
 
 /**
  * The exact signature across builds: raw bytes with type operands resolved to

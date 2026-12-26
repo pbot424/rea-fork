@@ -164,22 +164,6 @@ it("treats Evidence retained before binary linking as unknown, not unlinked", ()
   ).toBe(false);
 });
 
-const linkedBinary = {
-  artifact: {
-    path: "/fixture/libil2cpp.so",
-    sha256: "c".repeat(64),
-    bytes: 64,
-  },
-  format: "elf" as const,
-  architecture: "arm64",
-  image_base: "0x0",
-  code_gen_modules_field: "0x10",
-  code_gen_modules_array: "0x20",
-  code_gen_modules: [],
-  types_field: "0x30",
-  types_count: 4,
-};
-
 it("refuses linked parameter types when the parent omitted their owners", () => {
   const historical = jsonObjectSchema.parse(linkedReport());
   delete historical.parameters;

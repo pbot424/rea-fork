@@ -438,7 +438,7 @@ it("exposes CLI-equivalent Evidence results and session tools", async () => {
     name: "reconcile_javascript_runtime",
     arguments: {
       static_layers: JAVASCRIPT_RUNTIME_RECONCILIATION_EXAMPLE.static_layers,
-      runtime_observations: [evidenceFor(inspected.structuredContent)],
+      runtime_observations: [parseEvidence(inspected.structuredContent)],
     },
   });
   expect(reconciled.isError).not.toBe(true);
@@ -871,7 +871,7 @@ it.each(["compact"] as const)(
       name: "reconcile_javascript_runtime",
       arguments: {
         static_layers: JAVASCRIPT_RUNTIME_RECONCILIATION_EXAMPLE.static_layers,
-        runtime_observations: [evidenceFor(inspected.structuredContent)],
+        runtime_observations: [parseEvidence(inspected.structuredContent)],
       },
     });
     expect(reconciled.isError).not.toBe(true);
@@ -1015,10 +1015,6 @@ const normalizedResultOf = (value: unknown): unknown => {
   )
     throw new TypeError("Missing normalized browser result");
   return value.normalized_result;
-};
-
-const evidenceFor = (value: unknown) => {
-  return parseEvidence(value);
 };
 
 const artifactOf = (value: unknown): unknown => {

@@ -7,8 +7,7 @@ import { ok } from "../../src/domain/result.js";
 
 it("attributes malformed relationship output to the originating provider operation", async () => {
   const result = await traceCallPath(
-    async (operation) =>
-      ok(operation === "procedure_address" ? "0x1000" : "0x1000"),
+    async () => ok("0x1000"),
     async () =>
       ok(
         createAnalysisExecution(

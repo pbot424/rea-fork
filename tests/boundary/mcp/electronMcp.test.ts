@@ -360,10 +360,10 @@ it("exposes endpoint-scoped Electron discovery and inspection as Evidence", asyn
       static_layers: [
         {
           role: "application",
-          analysis: evidenceFor(analyzed.structuredContent),
+          analysis: parseEvidence(analyzed.structuredContent),
         },
       ],
-      runtime_observations: [evidenceFor(inspected.structuredContent)],
+      runtime_observations: [parseEvidence(inspected.structuredContent)],
     },
   });
   expect(reconciled.isError).not.toBe(true);
@@ -678,10 +678,6 @@ it("exposes the target-free static JavaScript application workflow", async () =>
   if (!direct.ok) throw direct.error;
   expect(projected.evidence_id).toBe(direct.value.evidence_id);
 });
-
-const evidenceFor = (value: unknown) => {
-  return parseEvidence(value);
-};
 
 it.skipIf(process.platform === "win32")(
   "admits the selected application source before canonicalizing its path through MCP",

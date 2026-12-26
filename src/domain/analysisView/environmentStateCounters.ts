@@ -2,8 +2,6 @@ import { jsonPointerTokens } from "../jsonPointer.js";
 import type { JsonValue } from "../jsonValue.js";
 import { isRecord } from "../../kernel/isRecord.js";
 
-type JsonObject = { [key: string]: JsonValue };
-
 /** A list counter's member names: a top-level member's name not starting with `/`, else a pointer (`/pageInfo/totalRows`, `/~1total`). */
 export const counterPath = (counter: string): string[] =>
   counter.startsWith("/") ? jsonPointerTokens(counter) : [counter];
